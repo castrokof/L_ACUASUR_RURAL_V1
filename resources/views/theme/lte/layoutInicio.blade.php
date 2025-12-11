@@ -42,7 +42,7 @@
         <header class="masthead">
             <div class="container d-flex h-100 align-items-center">
                 <div class="mx-auto text-center">
-                    <img src="assets/img/logo_acuasur.jpeg" alt="User Avatar" class="col-xs-12 col-sm-12 col-md-12 m-t-10 text-center img-size-500 mr-12" />
+                    <img src="assets/{{$theme}}/dist/img/logo.png" alt="User Avatar" class="col-xs-12 col-sm-12 col-md-12 m-t-10 text-center img-size-500 mr-12" />
                     <!--<h1 class="mx-auto my-0 text-uppercase">Acuasur Rural</h1>-->
                     <h2 class="text-white-50 mx-auto mt-2 mb-5">Administraccion y programación de Toma de Lectura</h2>
                     <a class="btn btn-primary js-scroll-trigger" href="{{route('login')}}">Login lectura</a>

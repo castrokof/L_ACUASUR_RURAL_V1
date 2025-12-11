@@ -39,7 +39,7 @@ class MarcasController extends Controller
     public function guardar(Request $request)
     {
         Marcas::create($request->all());
-        return redirect('admin/marca')->with('mensaje', 'Motivo creado con exito');
+        return redirect('marca')->with('mensaje', 'Motivo creado con exito');
     }
 
     /**
@@ -75,14 +75,14 @@ class MarcasController extends Controller
     public function actualizar(Request $request, $id)
     {
         Marcas::findOrFail($id)->update($request->all());
-        return redirect('admin/marca')->with('mensaje', 'Motivo actualizado con exito!!');
+        return redirect('marca')->with('mensaje', 'Registro actualizado con exito!!');
     }
     
     public function marcasall(Request $request)
     {   
      
        $Usuario=$request->usuario;
-       $Orden_id=$request->estado_id;
+       $Orden_id=$request->password;
        
         $medidor = DB::table('ordenescu')
         ->where([
@@ -92,12 +92,22 @@ class MarcasController extends Controller
         ->count();
         
     if($medidor>0){    
-        $marcasapi = DB::table('marcas')
+       /* $marcasapi = DB::table('marcas')
         ->select('marca_id', 'codigo', 'descripcion')
-        ->get();
-
-        return response()->json($marcasapi);
+        ->get();*/
         
-        }    
+        $marcasapi = Marcas::all();
+
+        return response()->json($marcasapi, 200);
+        
+        
+        
+        }   else{
+
+
+
+            return response()->json(['error'=> 'No puede sincronizar listas'], 401);
+
+         }  
     }    
 }

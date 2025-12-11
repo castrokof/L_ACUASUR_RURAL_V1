@@ -37,7 +37,7 @@
             @csrf
             <div class="card-body">
               
-              @include('admin.ordenes.form-seguimiento')
+              @include('admin.ordenes.forms.form-seguimiento')
               
             </tr>
             </td> 
@@ -49,10 +49,11 @@
   
 
         <!-- /.card-header -->
-<div class="card-body table-responsive p-0" style="height: 600px;">
-      <table id="seguimiento"  class="table table-head-fixed text-nowrap table-hover ">
+<div class="card-body table-responsive p-2" style="height: 600px;">
+      <table id="seguimiento"  class="table  p-2 table-head-fixed text-nowrap table-hover ">
         <thead>
         <tr> 
+              <th>Devolver/Orden</th>
               <th>Detalle</th>
               <th>Detalle_Url</th>
               <th>Orden</th>
@@ -60,12 +61,13 @@
               <th>Usuario</th>
               <th>Periodo</th>
               <th>Ciclo</th>
+              <th>Ruta</th>
               <th>Consecutivo</th>
               <th>Direccion</th>
               <th>Nombre</th>
               <th>Suscriptor</th>
               <th>Medidor</th>
-              <th>Nuevo medidor</th>
+              <th>Observación Gral</th>
               <th>Lectura actual</th>
               <th>Lectura ant</th>
               <th>Promedio</th>
@@ -78,6 +80,8 @@
               <th>Latitud</th>
               <th>Longitud</th>
               <th>Estado</th>
+              <th>CriticaAdd</th>
+              <th>Fecha de envío</th>
               
 
         </tr>
@@ -103,30 +107,22 @@ fill_datatable();
  function fill_datatable( usuario = '', periodo = '', zona = '', estado = '', fechaini = '', fechafin = '', suscriptor = '', medidor = '', critica = '')
 {
  var datatable = $('#seguimiento').DataTable({
-     order: [[ 3, "desc" ]],
-     columnDefs: [
-            {
-                'targets': [ 1 ],
-                'visible': false,
-                'searchable': false
-            },
-            {
-                'targets': [ 20 ],
-                'visible': false,
-                'searchable': false
-            }
-        ],
+     aaSorting: [[3, "desc"]],
      language: idioma_espanol,
      lengthMenu: [ [10, 25, 50, 100, -1], [10, 25, 50, 100,"Mostrar Todo"] ],
      processing: true,
      serverSide: true,
      
      ajax:{
-       url:"{{ route('seguimiento')}}",
-       type: 'GET',
-       data:    {usuario:usuario, periodo:periodo, zona:zona, estado:estado, fechaini:fechaini, fechafin:fechafin, suscriptor:suscriptor, medidor:medidor, critica:critica }
+       url:"{{ route('seguimiento1')}}",
+       data:    {usuario:usuario, periodo:periodo, zona:zona, estado:estado, fechaini:fechaini, fechafin:fechafin, suscriptor:suscriptor, medidor:medidor, critica:critica, _token:"{{ csrf_token() }}" },
+       method: 'post'
      },
      columns: [
+       {
+           data:'action', name:'action', order: false, searchable: false
+           
+       },
        {
            data:'detalle', name:'detalle', order: false, searchable: false
            
@@ -157,6 +153,10 @@ fill_datatable();
            name:'Ciclo'
        },
        {
+           data:'id_Ruta',
+           name:'id_Ruta'
+       },
+       {
            data:'Consecutivo',
            name:'Consecutivo'
        },
@@ -175,7 +175,7 @@ fill_datatable();
        },
        {
            data:'Ref_Medidor',
-           name:'Ref_Medidor    '            
+           name:'Ref_Medidor'            
        },
        {
            data:'new_medidor',
@@ -228,6 +228,14 @@ fill_datatable();
        {
            data:'Estado_des',
            name:'Estado_des '
+       },
+       {
+           data:'Coordenada',
+           name:'Coordenada '
+       },
+       {
+           data:'updated_at',
+           name:'updated_at '
        }
        
      ],
@@ -272,6 +280,23 @@ fill_datatable();
                
                }
                ],
+                 columnDefs: [
+            {
+                'targets': [ 2 ],
+                'visible': false,
+                'searchable': false
+            },
+            {
+                'targets': [ 22 ],
+                'visible': false,
+                'searchable': false
+            },
+            {
+                'targets': [ 27 ],
+                'visible': false,
+                'searchable': false
+            }
+        ]
    
     
    });
@@ -311,6 +336,8 @@ if(usuario != '' || periodo != '' || zona != '' ||  estado != '' || fechaini != 
 }
 });        
 
+
+
 $('#reset').click(function(){
 $('#usuario').val('');
 $('#periodo').val('');
@@ -324,6 +351,39 @@ $('#critica').val('');
 $('#seguimiento').DataTable().destroy();
 fill_datatable();
 });
+
+
+
+ // Función que envia el id al controlador y cambia el estado del registro
+        $(document).on('click', '.update_orden', function() {
+            var data = {
+                orden: $(this).attr('id'),
+                _token: $('input[name=_token]').val()
+            };
+
+            ajaxRequest('updateestado', data);
+        });
+
+        function ajaxRequest(url, data) {
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: data,
+                success: function(data) {
+                    $('#seguimiento').DataTable().ajax.reload();
+                   
+                    Manteliviano.notificaciones(data.respuesta, data.titulo, data.icon);
+                }
+            });
+        }
+
+
+
+
+
+
+
+
 });
 
  var idioma_espanol =

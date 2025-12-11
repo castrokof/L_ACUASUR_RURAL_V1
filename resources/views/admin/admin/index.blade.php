@@ -54,12 +54,12 @@
               <th>Asignados</th>
               <th>Pendientes</th>
               <th>Ejecutadas</th>
-              <th>A</th>
-              <th>B</th>
-              <th>N</th>
-              <th>C0</th>
-              <th>NL</th>
-              <th>C</th>
+              <th class="tooltipsC" title="Alto consumo">A</th>
+              <th class="tooltipsC" title="Bajo consumo">B</th>
+              <th class="tooltipsC" title="Negativo">N(-)</th>
+              <th class="tooltipsC" title="Consumo 0">C0</th>
+              <th class="tooltipsC" title="Normal">NL</th>
+              <th class="tooltipsC" title="Causado">C</th>
               <th>Fecha Inicio</th>
               <th>Fecha Final</th>
         </tr>

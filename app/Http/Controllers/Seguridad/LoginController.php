@@ -58,17 +58,20 @@ class LoginController extends Controller
 
             $user = Auth::user();
             
-            return Response()->json([
-            'user' => $user
-        ], 200);
-
+            if( $user->estado == "activo")
+            
+            return Response()->json([$user], 200);
+                
+                else
+                
+              return Response()->json(['error'=> 'Usuario no activo'], 400,);  
 
 
          }else{
 
 
 
-            return response()->json(['error'=> 'Unauthorised'], 401);
+            return response()->json(['error'=> 'sin autorizacion'], 401);
 
          }
 

@@ -35,12 +35,12 @@ class AdminController extends Controller
                 DB::raw('SUM(CASE WHEN Estado > 0 THEN 1 ELSE 0 END) AS Asignados'),
                 DB::raw('SUM(CASE WHEN Estado = 2 THEN 1 ELSE 0 END) AS Pendientes'),
                 DB::raw('SUM(CASE WHEN Estado = 4 THEN 1 ELSE 0 END) AS Ejecutadas'),
-                DB::raw('SUM(CASE WHEN Critica = "ALTO CONSUMO" THEN 1 ELSE 0 END) AS Altos'),
-                DB::raw('SUM(CASE WHEN Critica = "BAJO CONSUMO" THEN 1 ELSE 0 END) AS Bajos'),
-                DB::raw('SUM(CASE WHEN Critica = "NEGATIVO" THEN 1 ELSE 0 END) AS Negativo'),
-                DB::raw('SUM(CASE WHEN Critica = "CONSUMO CERO" THEN 1 ELSE 0 END) AS Consumo_cero'),
-                DB::raw('SUM(CASE WHEN Critica = "NORMAL" THEN 1 ELSE 0 END) AS Normales'),
-                DB::raw('SUM(CASE WHEN Critica = "CAUSADO" THEN 1 ELSE 0 END) AS Causados'),
+                DB::raw('SUM(CASE WHEN Critica = "51-ALTO CONSUMO" THEN 1 ELSE 0 END) AS Altos'),
+                DB::raw('SUM(CASE WHEN Critica = "52-BAJO CONSUMO" THEN 1 ELSE 0 END) AS Bajos'),
+                DB::raw('SUM(CASE WHEN Critica = "50-CONSUMO NEGATIVO" THEN 1 ELSE 0 END) AS Negativo'),
+                DB::raw('SUM(CASE WHEN Critica = "53-LECTURAS_IGUALES" THEN 1 ELSE 0 END) AS Consumo_cero'),
+                DB::raw('SUM(CASE WHEN Critica = "54-NORMAL" THEN 1 ELSE 0 END) AS Normales'),
+                DB::raw('SUM(CASE WHEN Critica = "55-CAUSADO" THEN 1 ELSE 0 END) AS Causados'),
                 DB::raw('MIN(fecha_de_ejecucion) as inicio'), DB::raw('MAX(fecha_de_ejecucion) as Final'))
                 ->where([
                     ['periodo', $request->periodo1],
@@ -57,12 +57,12 @@ class AdminController extends Controller
                 DB::raw('SUM(CASE WHEN Estado > 0 THEN 1 ELSE 0 END) AS Asignados'),
                 DB::raw('SUM(CASE WHEN Estado = 2 THEN 1 ELSE 0 END) AS Pendientes'),
                 DB::raw('SUM(CASE WHEN Estado = 4 THEN 1 ELSE 0 END) AS Ejecutadas'),
-                DB::raw('SUM(CASE WHEN Critica = "ALTO CONSUMO" THEN 1 ELSE 0 END) AS Altos'),
-                DB::raw('SUM(CASE WHEN Critica = "BAJO CONSUMO" THEN 1 ELSE 0 END) AS Bajos'),
-                DB::raw('SUM(CASE WHEN Critica = "NEGATIVO" THEN 1 ELSE 0 END) AS Negativo'),
-                DB::raw('SUM(CASE WHEN Critica = "CONSUMO CERO" THEN 1 ELSE 0 END) AS Consumo_cero'),
-                DB::raw('SUM(CASE WHEN Critica = "NORMAL" THEN 1 ELSE 0 END) AS Normales'),
-                DB::raw('SUM(CASE WHEN Critica = "CAUSADO" THEN 1 ELSE 0 END) AS Causados'),
+                DB::raw('SUM(CASE WHEN Critica = "51-ALTO CONSUMO" THEN 1 ELSE 0 END) AS Altos'),
+                DB::raw('SUM(CASE WHEN Critica = "52-BAJO CONSUMO" THEN 1 ELSE 0 END) AS Bajos'),
+                DB::raw('SUM(CASE WHEN Critica = "50-CONSUMO NEGATIVO" THEN 1 ELSE 0 END) AS Negativo'),
+                DB::raw('SUM(CASE WHEN Critica = "53-LECTURAS_IGUALES" THEN 1 ELSE 0 END) AS Consumo_cero'),
+                DB::raw('SUM(CASE WHEN Critica = "54-NORMAL" THEN 1 ELSE 0 END) AS Normales'),
+                DB::raw('SUM(CASE WHEN Critica = "55-CAUSADO" THEN 1 ELSE 0 END) AS Causados'),
                 DB::raw('MIN(fecha_de_ejecucion) as inicio'), DB::raw('MAX(fecha_de_ejecucion) as Final'))
                 ->whereBetween('fecha_de_ejecucion', [$fechaAi,$fechaAf])
                 ->groupBy('Ciclo', 'Periodo', 'Usuario', 'nombreu', 'idDivision')

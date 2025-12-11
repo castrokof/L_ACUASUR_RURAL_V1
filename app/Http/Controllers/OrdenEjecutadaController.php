@@ -1,11 +1,17 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Intervention\Image\ImageManagerStatic as Image;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log; // Importa la clase Log
+use App\Models\Admin\Photos;
+use App\Models\Admin\Orden_ejecutada;
+use Illuminate\Support\Facades\Storage;
+
 
 class OrdenEjecutadaController extends Controller
 {
@@ -14,456 +20,332 @@ class OrdenEjecutadaController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-  public function medidorejecutado(Request $request)
+    public function medidorejecutado(Request $request)
   {   
-    
-    
-    $url1=null;   
-    $id_orden=$request->Id_Orden;
-    $id_orden_lec=$request->id_Orden_lectura;
-    $Estado=$request->Estado;
-    $urlfoto1=$request->UrlFoto;
-    $critica1=$request->Desviacion;
-    $causa=$request->causa_desc;
-    $consumo=$request->Consumo;
-    $Lec=$request->Lectura;
-    /*$VEOCU = DB::table('ordenescu')
-   ->where([
-    ['Estado','=',2],
-    ['id','=',$id_orden],
-    ])            
-    ->count();*/
-    /*$VEOEJE = DB::table('orden_ejecutada')
-    ->where([
-    ['estado_id','=',4],
-    ['ordenejecutada_id','=',$id_orden],
-    ])            
-    ->count();*/
-    
-    if($causa != null ){
-
-      $critica = 'CAUSADO';
-
-    }else if($critica1 < 0){
-
-      $critica = 'NEGATIVO';
-
-    }else if($consumo == 0){
-
-      $critica = 'CONSUMO CERO';
-
-    }else if($critica1 >= 1.65 ){
-
-      $critica = 'ALTO CONSUMO';
-
-    }else if($critica1 > 0 && $critica1 < 0.65){
-
-      $critica = 'BAJO CONSUMO';
-
-    }else if($critica1 > 0.64 && $critica1 < 1.65){
-
-      $critica = 'NORMAL';
-
-    }
-    
-    
-  if($id_orden > 0 && $Estado == 4 && $urlfoto1 != null && $critica != 'NORMAL' && $critica != 'CAUSADO'){
-    
-    // Subimos la foto 1
-  
-    
-    $imagen1 = base64_decode($urlfoto1);
-    $imagen_name1 = $id_orden.'_1.jpg';
-    $path1 = public_path('/imageneslectura/'.$imagen_name1);
-    file_put_contents($path1, $imagen1);
-    $img1 = Image::make(public_path('imageneslectura/'.$imagen_name1)); 
-    $textimage = $request->Fechar_Gestion;
-    $img1->resize(640, 480);
-    $img1->text($textimage, 10, 35,
-     function($font){ 
-       $font->size(24);
-       $font->file(public_path('font/OpenSans-Regular.ttf'));
-       $font->color('#f1f505'); 
-       $font->align('left'); 
-       $font->valign('bottom'); 
-       $font->angle(0); }); 
-    $img1->save(public_path('imageneslectura/'.$imagen_name1)); 
-    
-    $url1='imageneslectura/'.$imagen_name1;
+   
      
    
-   
-   $ORDEN = DB::table('orden_ejecutada')
-          ->insert([
-          'id' => $id_orden,
-          'ordenejecutada_id' => $id_orden_lec,
-          'suscriptor' => null,
-          'usuario' => $request->Usuario,
-          'tipo_usuario' => null,
-          'fecha_de_ejecucion' => $request->Fechar_Gestion,
-          'new_medidor' => $request->nuevo_medidor,
-          'Lect_Actual' => $Lec,
-          'Cons_Act' => $request->Consumo,
-          'Comentario' => $request->Comentario,
-          'Critica' => $critica,
-          'Desviacion' => $request->Desviacion,
-          'coordenada' => null,
-          'latitud' => $request->Latitud,
-          'longitud' => $request->Longitud,
-          'estado' => 'EJECUTADO',
-          'estado_id' => $request->Estado,
-          'foto1' => $url1,
-          'foto2' => null,
-          'futuro1' => $request->causa_desc,
-          'futuro2' => 0,
-          'futuro3' => $request->Observacion,
-          'futuro4' => 0,
-          'futuro5' => $request->Causa,
-          'futuro6' => null,
-          'created_at'=>now()
-                                   
-            ]);
-
-         
-        DB::table('ordenescu')
-                ->where('id','=',$id_orden)
-                ->update([
-                  'Usuario' => $request->Usuario,
-                  'Lect_Actual' => $Lec,
-                  'Cons_Act' => $request->Consumo,
-                  'Critica' => $critica,
-                  'fecha_de_ejecucion' => $request->Fechar_Gestion,
-                  'foto1' => $url1,
-                  'foto2' => null,  
-                  'Coordenada' => $request->Comentario,
-                  'Latitud' => $request->Latitud,
-                  'Longitud' => $request->Longitud,
-                  'Estado_des' => 'EJECUTADO',
-                  'Estado' => $request->Estado,
-                  'Causa_id' => 0,
-                  'Observacion_id' => 0,
-                  'Causa_des' => $request->causa_desc,
-                  'Observacion_des' => $request->Observacion,
-                  'new_medidor' => $request->nuevo_medidor,
-                  'updated_at'=>now()
-                 
-                ]); 
-               
-
-        return response()->json(0);
     
-    } else if($id_orden > 0 && $Estado == 4 && $critica == 'NORMAL'){
-    
-    
-   
-   $ORDEN = DB::table('orden_ejecutada')
-          ->insert([
-          'id' => $id_orden,
-          'ordenejecutada_id' => $id_orden_lec,
-          'suscriptor' => null,
-          'usuario' => $request->Usuario,
-          'tipo_usuario' => null,
-          'fecha_de_ejecucion' => $request->Fechar_Gestion,
-          'new_medidor' => $request->nuevo_medidor,
-          'Lect_Actual' => $Lec,
-          'Cons_Act' => $request->Consumo,
-          'Comentario' => $request->Comentario,
-          'Critica' => $critica,
-          'Desviacion' => $request->Desviacion,
-          'coordenada' => null,
-          'latitud' => $request->Latitud,
-          'longitud' => $request->Longitud,
-          'estado' => 'EJECUTADO',
-          'estado_id' => $request->Estado,
-          'foto1' => $url1,
-          'foto2' => null,
-          'futuro1' => $request->causa_desc,
-          'futuro2' => 0,
-          'futuro3' => $request->Observacion,
-          'futuro4' => 0,
-          'futuro5' => $request->Causa,
-          'futuro6' => null,
-          'created_at'=>now()
-                                   
-            ]);
-
-         
-        DB::table('ordenescu')
-                ->where('id','=',$id_orden)
-                ->update([
-                  'Usuario' => $request->Usuario,
-                  'Lect_Actual' => $Lec,
-                  'Cons_Act' => $request->Consumo,
-                  'Critica' => $critica,
-                  'fecha_de_ejecucion' => $request->Fechar_Gestion,
-                  'foto1' => $url1,
-                  'foto2' => null,  
-                  'Coordenada' => $request->Comentario,
-                  'Latitud' => $request->Latitud,
-                  'Longitud' => $request->Longitud,
-                  'Estado_des' => 'EJECUTADO',
-                  'Estado' => $request->Estado,
-                  'Causa_id' => 0,
-                  'Observacion_id' => 0,
-                  'Causa_des' => $request->causa_desc,
-                  'Observacion_des' => $request->Observacion,
-                  'new_medidor' => $request->nuevo_medidor,
-                  'updated_at'=>now()
-                 
-                ]);
-                
-                
-                 return response()->json(0);
-                
-                /*else if($id_orden > 0 && $Estado == 4 &&  $urlfoto1 != null ){
-
-      // Subimos la foto 1
-    $imagen1 = base64_decode($urlfoto1);
-
-    if(!empty($imagen1)){
-
-    $imagen_name1 = $id_orden.'_1.jpg';
-    $path1 = public_path('/imageneslectura/'.$imagen_name1);
-    file_put_contents($path1, $imagen1);
-    $img1 = Image::make(public_path('imageneslectura/'.$imagen_name1)); 
-    $textimage = $request->fecha_de_ejecucion;
-    $img1->resize(640, 480);
-    $img1->text($textimage, 10, 35,
-     function($font){ 
-       $font->size(24);
-       $font->file(public_path('font/OpenSans-Regular.ttf'));
-       $font->color('#f1f505'); 
-       $font->align('left'); 
-       $font->valign('bottom'); 
-       $font->angle(0); }); 
-    $img1->save(public_path('imageneslectura/'.$imagen_name1)); 
-    
-    $url1='imageneslectura/'.$imagen_name1;
-     }
-      
-
-        DB::table('orden_ejecutada')
-        ->where('id','=',$id_orden)
-        ->update([
-          
-          'suscriptor' => null,
-          'usuario' => $request->Usuario,
-          'tipo_usuario' => null,
-          'fecha_de_ejecucion' => $request->Fechar_Gestion,
-          'new_medidor' => $request->nuevo_medidor,
-          'new_marca' => $request->new_marca,
-          'Lect_Actual' => $request->Lectura,
-          'Cons_Act' => $request->Consumo,
-          'Comentario' => $request->Comentario,
-          'Critica' => $critica,
-          'Desviacion' => $request->Desviacion,
-          'coordenada' => null,
-          'latitud' => $request->Latitud,
-          'longitud' => $request->Longitud,
-          'estado' => 'EJECUTADO',
-          'estado_id' => $request->Estado,
-          'foto1' => $url1,
-          'foto2' => null,
-          'futuro1' => $request->Causa,
-          'futuro2' => $request->Observacion,
-          'futuro3' => null,
-          'futuro4' => null,
-          'futuro5' => null,
-          'futuro6' => null,
-             
-            ]);
-
-            DB::table('ordenescu')
-            ->where('id','=',$id_orden)
-            ->update([
-             
-              'Usuario' => $request->Usuario,
-              'Lect_Actual' => $request->Lectura,
-              'Cons_Act' => $request->Consumo,
-              'Critica' => $critica,
-              'fecha_de_ejecucion' => $request->Fechar_Gestion,
-              'foto1' => $url1,
-              'foto2' => null,  
-              'Coordenada' => null,
-              'Latitud' => $request->Latitud,
-              'Longitud' => $request->Longitud,
-              'Estado_des' => 'EJECUTADO',
-              'Estado' => $request->Estado,
-              'Causa_id' => $request->Causa,
-              'Observacion_id' => $request->Observacion,
-              'Causa_des' => null,
-              'Observacion_des' => null,
-              'new_medidor' => $request->nuevo_medidor,
-              'updated_at'=>now()
-              
-            ]); 
-           
-
-
-        return response()->json(0);*/
-       
-      }else if($id_orden > 0 && $Estado == 4 && $urlfoto1 != null && $critica = 'CAUSADO'){
-          
-          
-    
-    // Subimos la foto 1
-  
-    
-    $imagen1 = base64_decode($urlfoto1);
-    $imagen_name1 = $id_orden.'_1.jpg';
-    $path1 = public_path('/imageneslectura/'.$imagen_name1);
-    file_put_contents($path1, $imagen1);
-    $img1 = Image::make(public_path('imageneslectura/'.$imagen_name1)); 
-    $textimage = $request->Fechar_Gestion;
-    $img1->resize(640, 480);
-    $img1->text($textimage, 10, 35,
-     function($font){ 
-       $font->size(24);
-       $font->file(public_path('font/OpenSans-Regular.ttf'));
-       $font->color('#f1f505'); 
-       $font->align('left'); 
-       $font->valign('bottom'); 
-       $font->angle(0); }); 
-    $img1->save(public_path('imageneslectura/'.$imagen_name1)); 
-    
-    $url1='imageneslectura/'.$imagen_name1;
-     
-   
-   
-   $ORDEN = DB::table('orden_ejecutada')
-          ->insert([
-          'id' => $id_orden,
-          'ordenejecutada_id' => $id_orden_lec,
-          'suscriptor' => null,
-          'usuario' => $request->Usuario,
-          'tipo_usuario' => null,
-          'fecha_de_ejecucion' => $request->Fechar_Gestion,
-          'new_medidor' => $request->nuevo_medidor,
-          'Lect_Actual' => null,
-          'Cons_Act' => null,
-          'Comentario' => $request->Comentario,
-          'Critica' => $critica,
-          'Desviacion' => $request->Desviacion,
-          'coordenada' => null,
-          'latitud' => $request->Latitud,
-          'longitud' => $request->Longitud,
-          'estado' => 'EJECUTADO',
-          'estado_id' => $request->Estado,
-          'foto1' => $url1,
-          'foto2' => null,
-          'futuro1' => $request->causa_desc,
-          'futuro2' => 0,
-          'futuro3' => $request->Observacion,
-          'futuro4' => 0,
-          'futuro5' => $request->Causa,
-          'futuro6' => null,
-          'created_at'=>now()
-                                   
-            ]);
-
-         
-        DB::table('ordenescu')
-                ->where('id','=',$id_orden)
-                ->update([
-                  'Usuario' => $request->Usuario,
-                  'Lect_Actual' => null,
-                  'Cons_Act' => null,
-                  'Critica' => $critica,
-                  'fecha_de_ejecucion' => $request->Fechar_Gestion,
-                  'foto1' => $url1,
-                  'foto2' => null,  
-                  'Coordenada' => $request->Comentario,
-                  'Latitud' => $request->Latitud,
-                  'Longitud' => $request->Longitud,
-                  'Estado_des' => 'EJECUTADO',
-                  'Estado' => $request->Estado,
-                  'Causa_id' => 0,
-                  'Observacion_id' => 0,
-                  'Causa_des' => $request->causa_desc,
-                  'Observacion_des' => $request->Observacion,
-                  'new_medidor' => $request->nuevo_medidor,
-                  'updated_at'=>now()
-                 
-                ]); 
-               
-
-        return response()->json(0);
-          
-          
-          
-
-        }return response()->json(1);
+ 
         
+        // Variables enviadas desde movil
+     
+     $id_orden = $request->id;
+     $Estado = $request->tipo;
+     $urlfoto1=$request->campoFoto;
+     $critica1 = $request->critica;
+     $causa = $request->causal;
+     $causades = $request->texcausa;
+     $observacion = $request->observ;
+     $observaciondes = $request->texobser;
+     $Lec = $request->lectact;
+     $latitud = $request->latitud;
+     $longitud = $request->longitud;
+     $dateejec = Carbon::createFromFormat('d/m/Y H:i:s', $request->ffinlec);//Carbon::parse(date_format($request->ffinlec,'d/m/Y H:i:s'));
+     $dateejemplo = $request->ffinlec;
+     
+     
+   
+   DB::beginTransaction();
+   
+   $lectura_ejecutada = DB::table('orden_ejecutada')->where(id,$id_orden)->count();
+   
+    try {
+        
+        
+   
+   if($lectura_ejecutada <= 0 || $lectura_ejecutada == '' || $lectura_ejecutada == null){
+       
+        if($urlfoto1 != null || $urlfoto1 != ""){ 
+               
+                $imagen1 = base64_decode($urlfoto1);
+                $imagen_name1 = $id_orden.'_1.jpg';
+                $path1 = public_path('/imageneslectura/'.$imagen_name1);
+                file_put_contents($path1, $imagen1);
+                $img1 = Image::make(public_path('imageneslectura/'.$imagen_name1)); 
+                $textimage = $dateejec;
+                $img1->resize(640, 480);
+                $img1->text($textimage, 10, 35,
+                 function($font){ 
+                   $font->size(24);
+                   $font->file(public_path('font/OpenSans-Regular.ttf'));
+                   $font->color('#f1f505'); 
+                   $font->align('left'); 
+                   $font->valign('bottom'); 
+                   $font->angle(0); }); 
+                $img1->save(public_path('imageneslectura/'.$imagen_name1)); 
+                
+                $url1='imageneslectura/'.$imagen_name1;
+                
+                $sinfoto="con foto";
+            }      
+       
+       
+                $orden = DB::table('orden_ejecutada')
+                      ->insert([
+                      'id' => $id_orden,
+                      'ordenejecutada_id' => $id_orden,
+                      'suscriptor' => (($request->suscriptor == null) ? "sinsus":$request->suscriptor) ,
+                      'usuario' => (($request->usuario == null) ? "sinuser":$request->usuario), 
+                      'tipo_usuario' => 'movil',
+                      'fecha_de_ejecucion' => $dateejec,
+                      'new_medidor' => null,
+                      'Lect_Actual' => $Lec,
+                      'Cons_Act' => $request->consumo,
+                      'Comentario' => $request->observg,
+                      'Critica' => $critica1,
+                      'Desviacion' => null,
+                      'coordenada' => null,
+                      'latitud' => $latitud,
+                      'longitud' => $longitud,
+                      'estado' => 'EJECUTADO',
+                      'estado_id' => $Estado,
+                      'foto1' => (($url1 == "") ? "":$url1),
+                      'foto2' => null,
+                      'futuro1' => null,
+                      'futuro2' => 0,
+                      'futuro3' => $causa,
+                      'futuro4' => 0,
+                      'futuro5' => $observacion,
+                      'futuro6' => $dateejemplo,
+                      'created_at'=>now()
+                                               
+                        ]);
+                        
+                        // Guardar el registro en el log
+                    $logMessage = "Registro recibido: " . json_encode($request->all()) . ' Orden: ' . $id_orden;
+                    Log::info($logMessage);
+                    
+                      
+             
+             
+             if($orden){
+                     
+                  DB::table('ordenescu')
+                            ->where('id','=',$id_orden)
+                            ->update([
+                              'Lect_Actual' => $Lec,
+                              'Cons_Act' => $request->consumo,
+                              'Critica' => $critica1,
+                              'fecha_de_ejecucion' => $dateejec,
+                              'foto1' => (($url1 == "") ? "":$url1),
+                              'foto2' => null,  
+                              'Coordenada' =>  null,
+                              'Latitud' => $latitud,
+                              'Longitud' => $longitud,
+                              'Estado_des' => 'EJECUTADO',
+                              'Estado' => $Estado,
+                              'Causa_id' => $causa,
+                              'Observacion_id' =>$observacion,
+                              'Causa_des' => $causades,
+                              'Observacion_des' => $observaciondes,
+                              'new_medidor' => $request->observg,
+                              'updated_at'=>now()
+                             
+                            ]);
+                    
+                    DB::commit();         
+                             // Guardar el registro en el log
+                    $logMessage = "Registro recibido en cu y commit ok: " . json_encode($request->all());
+                    Log::info($logMessage);
+                      
+                    
+                        
+                    return response()->json('ok lectura cargada en servidor' , 200);
+                        
+                       
+                         
+                      }
+                      
+                      
+                     
+                      
+            
+                    }else{
+                        
+                        
+                        
+                $this->guardarFotoEnTabla($id_orden);        
+                        
+                    
+                    
+               if($urlfoto1 != null || $urlfoto1 != ""){ 
+               
+                $imagen1 = base64_decode($urlfoto1);
+                $imagen_name1 = $id_orden.'_1.jpg';
+                $path1 = public_path('/imageneslectura/'.$imagen_name1);
+                file_put_contents($path1, $imagen1);
+                $img1 = Image::make(public_path('imageneslectura/'.$imagen_name1)); 
+                $textimage = $dateejec;
+                $img1->resize(640, 480);
+                $img1->text($textimage, 10, 35,
+                 function($font){ 
+                   $font->size(24);
+                   $font->file(public_path('font/OpenSans-Regular.ttf'));
+                   $font->color('#f1f505'); 
+                   $font->align('left'); 
+                   $font->valign('bottom'); 
+                   $font->angle(0); }); 
+                $img1->save(public_path('imageneslectura/'.$imagen_name1)); 
+                
+                $url1='imageneslectura/'.$imagen_name1;
+                
+                $sinfoto="con foto";
+                 }      
+           
+            
+            
+            
+                      $ordenupdate = DB::table('orden_ejecutada')
+                      ->where('id','=',$id_orden)
+                      ->update([
+                      'suscriptor' => (($request->suscriptor == null) ? "sinsus":$request->suscriptor) ,
+                      'usuario' => (($request->usuario == null) ? "sinuser":$request->usuario), 
+                      'tipo_usuario' => 'movil',
+                      'fecha_de_ejecucion' => $dateejec,
+                      'new_medidor' => null,
+                      'Lect_Actual' => $Lec,
+                      'Cons_Act' => $request->consumo,
+                      'Comentario' => $request->observg,
+                      'Critica' => $critica1,
+                      'Desviacion' => null,
+                      'coordenada' => null,
+                      'latitud' => $latitud,
+                      'longitud' => $longitud,
+                      'estado' => 'EJECUTADO',
+                      'estado_id' => $Estado,
+                      'foto1' => (($url1 == "") ? "":$url1),
+                      'foto2' => null,
+                      'futuro1' => "update",
+                      'futuro2' => 0,
+                      'futuro3' => $causa,
+                      'futuro4' => 0,
+                      'futuro5' => $observacion,
+                      'futuro6' => $dateejemplo,
+                      'updated_at'=>now()
+                                               
+                        ]);
+                        
+                        // Guardar el registro en el log
+                    $logMessage = "Registro recibido UPDATE: " . json_encode($request->all()) . ' Orden: ' . $id_orden;
+                    
+                    Log::info($logMessage);
+                    
+                      
+             
+             
+             if($ordenupdate){
+                     
+                  DB::table('ordenescu')
+                            ->where('id','=',$id_orden)
+                            ->update([
+                              'Lect_Actual' => $Lec,
+                              'Cons_Act' => $request->consumo,
+                              'Critica' => $critica1,
+                              'fecha_de_ejecucion' => $dateejec,
+                              'foto1' => (($url1 == "") ? "":$url1),
+                              'foto2' => "update",  
+                              'Coordenada' =>  null,
+                              'Latitud' => $latitud,
+                              'Longitud' => $longitud,
+                              'Estado_des' => 'EJECUTADO',
+                              'Estado' => $Estado,
+                              'Causa_id' => $causa,
+                              'Observacion_id' =>$observacion,
+                              'Causa_des' => $causades,
+                              'Observacion_des' => $observaciondes,
+                              'new_medidor' => $request->observg,
+                              'updated_at'=>now()
+                             
+                            ]);
+                    
+                    DB::commit();        
+                             // Guardar el registro en el log
+                    $logMessage = "Registro actualizado con commit: " . json_encode($request->all());
+                    Log::info($logMessage);
+                      
+                     return response()->json('ok lectura cargada en servidor' , 200);
+            
+                         
+                      }
+                      
+                      
+                     
+                    
+                    
+                 
+                        }
+                        
+    }catch (\Exception $e) {
+        
+        DB::rollback();
+        
+         $logMessage = "Registro con errores: " . $e->getMessage();
+          
+          Log::error($logMessage);
+          
+          // Devolver una respuesta JSON con el mensaje de error
+          return response()->json(['error' => $e->getMessage()], 500);
+         
+        
+        
+        
+        
+    }            
+                        
+            
+            
     
-      
-      
   }
-      
   
-    
-    
-
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
+            public function guardarFotoEnTabla($id) {
+                // Obtener la orden ejecutada por su ID
+                $orden = Orden_ejecutada::findOrFail($id);
+                
+                
+            
+                // Obtener el nombre de la foto desde la orden ejecutada
+                $nombreFoto = $orden->foto1; 
+                
+                // Si el nombre de la foto no está vacío
+                if ($nombreFoto) {
+                    // Construir la ruta completa de la imagen en el sistema de archivos
+                    $rutaFoto = public_path($nombreFoto);
+            
+                    // Verificar si la imagen existe en la ruta especificada
+                    if (file_exists($rutaFoto)) {
+                        // Leer el contenido de la imagen como un objeto binario
+                        $contenidoImagen = file_get_contents($rutaFoto);
+            
+                        // Crear una nueva instancia de Photos
+                        $photo = new Photos;
+            
+                        // Guardar el objeto binario de la imagen en el campo 'foto' de la tabla 'photos'
+                        $photo->photo_data = $contenidoImagen;
+                        $photo->id_orden_ejecutada = $id;
+            
+                        // Guardar la instancia de Photo en la base de datos
+                        $photo->save();
+            
+                        // Devolver un mensaje de éxito, redireccionar o cualquier otra lógica que desees
+                        
+                         $logMessage = "Registro actualizado en fotos " . $id;
+                          Log::info($logMessage);
+                      
+                        //return 'La foto se ha guardado en la tabla photos correctamente.';
+                    } else {
+                        // Si la imagen no existe, puedes devolver un mensaje de error o una vista alternativa
+                       
+                        $logMessage = 'La foto no existe en la ruta especificada.' . $id . $nombreFoto;
+                         Log::info($logMessage);
+                    }
+                } else {
+                    // Si no se encontró la foto, puedes devolver un mensaje de error o una vista alternativa
+                    $logMessage = 'No se encontró la foto.' . $id;
+                      Log::info($logMessage);
+                   
+                }
+            }
+  
+  
 }

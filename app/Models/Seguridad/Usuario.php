@@ -14,7 +14,7 @@ class Usuario extends Authenticatable
     //protected $guarded = ['id'];
     protected $fillable = [
         
-        'usuario', 'nombre', 'tipodeusuario', 'email', 'empresa',  'password', 'remember_token', 'estado'
+        'usuario', 'nombre', 'tipodeusuario', 'email', 'empresa',  'password', 'remember_token', 'estado', 'api_token'
     ];
 
 

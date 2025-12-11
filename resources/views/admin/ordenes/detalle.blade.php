@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html style="height: auto;" lang="en">
 <head>
-  <title>Img Acuasur rural</title>
+  <title>Img System App</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Font Awesome -->
@@ -94,42 +94,14 @@
               
               <div class="row">
                   <div class="col-lg-12 col-md-12 col-xs-12 thumb">
-                @if(!empty($img->foto1) || !empty($img->foto2) || !empty($img->foto3) || !empty($img->foto4) || !empty($img->foto5))
+                @if(!empty($img->foto1) || !empty($img->foto2))
                  
-                  
-                
                     <a data-magnify="gallery" href="{{asset('/tmp/'.$img->foto1)}}">
                       <img src="{{asset('/tmp/'.$img->foto1)}}?auto=compress&cs=tinysrgb&dpr=2&h=650&w=480" alt="" class="zoom img-fluid" alt="" width="" height="">
                     </a>
-                @endif      
-                  </div>
-                 <!-- <div class="col-lg-3 col-md-4 col-xs-6 thumb">
-                    <a data-magnify="gallery" href="{{asset('/tmp/'.$img->foto2)}}" >
-                      <img src="{{asset('/tmp/'.$img->foto2)}}?auto=compress&cs=tinysrgb&dpr=2&h=650&w=480" alt="" class="zoom img-fluid" alt="" width="" height="">
-                      </a>
-                      
-                  </div>
-                  <div class="col-lg-3 col-md-4 col-xs-6 thumb">
-                    <a data-magnify="gallery" href="{{asset('/tmp/'.$img->foto3)}}" >  
-                    <img src="{{asset('/tmp/'.$img->foto3)}}?auto=compress&cs=tinysrgb&dpr=2&h=650&w=480" alt="" class="zoom img-fluid" alt="" width="" height="">
-                    </a>
-                  </div>
-                  @if(!empty($img->foto4))
-                  <div class="col-lg-3 col-md-4 col-xs-6 thumb">
-                     <a data-magnify="gallery" href="{{asset('/tmp/'.$img->foto4)}}" >  
-                    <img src="{{asset('/tmp/'.$img->foto4)}}?auto=compress&cs=tinysrgb&dpr=2&h=650&w=480" alt="" class="zoom img-fluid" alt="" width="" height="">     
-                     </a>
-                  </div>
-                  @endif
-                  
-                  @if(!empty($img->foto5))
-                  <div class="col-lg-3 col-md-4 col-xs-6 thumb">
-                    <a data-magnify="gallery" href="{{asset('/tmp/'.$img->foto5)}}" >
-                    <img src="{{asset('/tmp/'.$img->foto5)}}?auto=compress&cs=tinysrgb&dpr=2&h=650&w=480" alt="" class="zoom img-fluid" alt="" width="" height="">  
-                    </a>
-                  
-                  </div>
-                  @endif-->
+                @endif
+                
+       
                 </div>
             </div>
         </div>
@@ -137,7 +109,7 @@
 
 
         
-
+</div>
        
 </div>
     
@@ -191,7 +163,7 @@
                 </div>
              
                 
-              <div class="col-lg-6 col-md-6 col-xs-6 thumb">
+              <div class="col-lg-6 col-md-6 col-xs-6 ">
                    <p class="lead-center"><h5>DETALLE DE LECTURA</h5></p>
                    <div class="table-responsive">
                     <table class="table table-striped table-hover">
@@ -205,9 +177,19 @@
                       
                       <tr>
                       <th>Consumo:</th>
-                        <td >{{($img->Cons_Act)}}</td>
-                        <th style="width:20%">Promedio:</th>
-                        <td>{{($img->Promedio)}}</td>
+                        <td ><div class="progress">
+                          <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" style="width:100%">{{($img->Cons_Act)}}</div>
+                        </div>
+                        </td>
+                        
+                      </tr>
+                      <tr>
+                      <th>Promedio:</th>
+                        <td ><div class="progress">
+                          <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated" style="width:100%">{{($img->Promedio)}}</div>
+                        </div></td>
+                       
+                       
                       </tr>
                       
                       <tr>

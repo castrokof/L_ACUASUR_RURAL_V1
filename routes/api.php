@@ -13,11 +13,12 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-return $request->user();
-});
+Route::post('medidoresout','OrdenesmtlasignarController@medidorall');
 
-Route::post('medidoresout','Admin\OrdenesmtlasignarController@medidorall');
-Route::post('medidores','Admin\OrdenEjecutadaController@medidorejecutado');
-Route::post('marcas','Admin\MarcasController@marcasall');
+Route::post('medidores','OrdenEjecutadaController@medidorejecutado');
+
+Route::post('marcas','MarcasController@marcasall');
+
 Route::post('loginMovil1','Seguridad\LoginController@loginMovil');
+
+

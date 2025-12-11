@@ -41,7 +41,7 @@ height:100%; }
       </div>
     </div>
     <!-- /.card-header -->
-    <div class="card-body table-responsive p-0">
+    <div class="card-body table-responsive p-2">
       <table id="tarchivos" class="table table-hover table-bordered text-nowrap">
             <thead>
             <tr>
@@ -58,20 +58,7 @@ height:100%; }
             </tr>
             </thead>
             <tbody>
-                    {{-- @foreach ($datas as $data)
-                        <tr>
-                            <td>{{$data->id}}</td>
-                            <td>{{$data->nombre}}</td>
-                            <td>{{$data->fecha}}</td>
-                            <td>{{$data->registros}}</td>
-                            <td>{{$data->estado}}</td>
-                            <td>{{$data->usuario}}</td>
-                            <td>{{$data->periodo}}</td>
-                            <td>{{$data->zona}}</td>
-                            <td>{{$data->cantidad}}</td>
-                            
-                        </tr>
-                    @endforeach --}}
+                    
             </tbody>
       </table>
     </div>
@@ -139,185 +126,185 @@ height:100%; }
 
 
 jQuery(document).ready(function() {
+    
+    var datatable = $('#tarchivos').DataTable({
+        language: idioma_espanol,
+        lengthMenu: [ [25, 50, 100, 500, -1 ], [25, 50, 100, 500, "Mostrar Todo"] ],
+        processing: true,
+        serverSide: true,
+        ajax:{
+            url:"{{ route('archivo')}}",
+        },
+        columns: [
+            {data:'id'},
+            {data:'nombre'},
+            {data:'fecha'},
+            {data:'registros'},
+            {data:'estado'},
+            {data:'usuario'},
+            {data:'periodo'},
+            {data:'zona'},
+            {data:'cantidad'}
+        ],
+        "dom":'<"row"<"col-md-9 form-inline"l><"col-xs-3 form-inline"B>>rt<"row"<"col-md-8 form-inline"i> <"col-md-4 form-inline"p>>',
+        buttons: [
+            {
+                extend:'copyHtml5',
+                titleAttr: 'Copy',
+                title:"seguimiento",
+                className: "btn btn-info"
+            },
+            {
+                extend:'excelHtml5',
+                titleAttr: 'Excel',
+                title:"seguimiento",
+                className: "btn btn-success"
+            },
+            {
+                extend:'csvHtml5',
+                titleAttr: 'csv',
+                className: "btn btn-warning"
+            },
+            {
+                extend:'pdfHtml5',
+                titleAttr: 'pdf',
+                className: "btn btn-primary",
+                orientation: 'landscape',
+                pageSize: 'LEGAL'
+            }
+        ]
+    });
+
+    // Manejador del botón subir
+    $('#subir').click(function(){
         
-  var datatable = $('#tarchivos').DataTable({
-     language: idioma_espanol,
-     lengthMenu: [ [25, 50, 100, 500, -1 ], [25, 50, 100, 500, "Mostrar Todo"] ],
-     processing: true,
-     serverSide: true,
-     ajax:{
-       url:"{{ route('archivo')}}",
-          },
-     columns: [
-      {data:'id'},
-      {data:'nombre'},
-      {data:'fecha'},
-      {data:'registros'},
-      {data:'estado'},
-      {data:'usuario'},
-      {data:'periodo'},
-      {data:'zona'},
-      {data:'cantidad'}
-     ],
+        var formData = new FormData(document.getElementById("Form"));
+        
+        // Validar que se haya seleccionado un archivo
+        var fileInput = $('#Form input[type="file"]');
+        if(fileInput.length && !fileInput.val()) {
+            Manteliviano.notificaciones('Por favor selecciona un archivo', 'Sistema AcuasurRural', 'warning');
+            return false;
+        }
 
-     //Botones----------------------------------------------------------------------
-     
-     "dom":'<"row"<"col-md-9 form-inline"l><"col-xs-3 form-inline"B>>rt<"row"<"col-md-8 form-inline"i> <"col-md-4 form-inline"p>>',
-                   
-                   buttons: [
-                      {
-    
-                   extend:'copyHtml5',
-                   titleAttr: 'Copy',
-                   title:"seguimiento",
-                   className: "btn btn-info"
-    
-    
-                      },
-                      {
-    
-                   extend:'excelHtml5',
-                   titleAttr: 'Excel',
-                   title:"seguimiento",
-                   className: "btn btn-success"
-    
-    
-                      },
-                       {
-    
-                   extend:'csvHtml5',
-                   titleAttr: 'csv',
-                   className: "btn btn-warning"
-    
-    
-                      },
-                      {
-    
-                   extend:'pdfHtml5',
-                   titleAttr: 'pdf',
-                   className: "btn btn-primary",
-                   orientation: 'landscape',
-                   pageSize: 'LEGAL'
-                   
-                   }
-                   ],
-       
-     
-
- 
- 
-     
-     
-    });//initiate dataTables plugin
-$('#subir').click(function(){
-
-var formData = new FormData(document.getElementById("Form"));
-
-
-$.ajax({  
-  beforeSend: function(){ 
-            $('.loader').css("visibility", "visible"); }, 
-                url:"{{ route('subir_archivo')}}",
-                method:'post',
-                data: formData,
-                contentType:false,
-                processData:false,
-                success:function(response)
-                { 
-                  
-                  if(response.mensaje == 'ok') {
-                    $('#modal-lg').modal('hide'); 
-                      Manteliviano.notificaciones('Archivo cargado exitosamente', 'Sistema AcuasurRural', 'success');
-                      $('#tarchivos').DataTable().ajax.reload();
-                  }else if(response.mensaje == 'vacio'){
-                      
-                      Manteliviano.notificaciones('No seleccionaste ningun arhivo', 'Sistema AcuasurRural', 'info');
-                  }else if(response.mensaje =='ng'){
-                      $('#modal-lg').modal('hide'); 
-                      Manteliviano.notificaciones('Registros duplicados en base de datos', 'Sistema AcuasurRural', 'warning');
-                      $('#tarchivos').DataTable().ajax.reload();
-                      
-                }
-                },
+        $.ajax({  
+            beforeSend: function(){ 
+                $('.loader').css("visibility", "visible"); 
+            }, 
+            url:"{{ route('subir_archivo')}}",
+            method:'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            dataType: 'json', // Asegurar que se espera JSON
+            success: function(response) { 
                 
-                complete: function(){ 
-                  $('.loader').css("visibility", "hidden");
-                 }
-                 
-                 }).fail( function( jqXHR, textStatus, errorThrown ) {
-
-                  if (jqXHR.status === 0) {
-
-                    alert('Not connect: Verify Network.');
-
-                  } else if (jqXHR.status == 404) {
-
-                    alert('Requested page not found [404]');
-
-                  } else if (jqXHR.status == 500) {
-                    
-                    Manteliviano.notificaciones('El archivo no tienen la estructura adecuada', 'Sistema AcuasurRural', 'warning');
+                console.log('Respuesta del servidor:', response); // Debug
+                
+                // Manejar las diferentes respuestas
+                if(response.mensaje == 'ok') {
+                    $('#modal-lg').modal('hide'); 
+                    $('#Form')[0].reset(); // Limpiar formulario
+                    Manteliviano.notificaciones('Archivo cargado exitosamente', 'Sistema AcuasurRural', 'success');
                     $('#tarchivos').DataTable().ajax.reload();
-
-                  } else if (textStatus === 'parsererror') {
-
-                    alert('Requested JSON parse failed.');
-
-                  } else if (textStatus === 'timeout') {
-
-                    alert('Time out error.');
-
-                  } else if (textStatus === 'abort') {
-
-                    alert('Ajax request aborted.');
-
-                  } else {
-
                     
-                    Manteliviano.notificaciones('El campo file debe ser un archivo de tipo: xls, xlsx', 'Sistema AcuasurRural', 'warning');
+                } else if(response.mensaje == 'vacio'){
+                    Manteliviano.notificaciones('No seleccionaste ningún archivo', 'Sistema AcuasurRural', 'info');
+                    
+                } else if(response.mensaje == 'ng'){
+                    $('#modal-lg').modal('hide'); 
+                    $('#Form')[0].reset(); // Limpiar formulario
+                    Manteliviano.notificaciones('Registros duplicados en base de datos', 'Sistema AcuasurRural', 'warning');
                     $('#tarchivos').DataTable().ajax.reload();
+                    
+                } else if(response.mensaje == 'error_validacion'){
+                    console.error('Errores de validación:', response.errores);
+                    Manteliviano.notificaciones('El archivo tiene errores de validación', 'Sistema AcuasurRural', 'error');
+                    
+                } else if(response.mensaje == 'error_desconocido'){
+                    console.error('Error desconocido. Data:', response.data);
+                    Manteliviano.notificaciones('Ocurrió un error desconocido al procesar el archivo', 'Sistema AcuasurRural', 'error');
+                    
+                } else {
+                    console.warn('Respuesta no manejada:', response);
+                    Manteliviano.notificaciones('Respuesta inesperada del servidor', 'Sistema AcuasurRural', 'warning');
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                
+                console.error('Error AJAX:', {
+                    status: jqXHR.status,
+                    statusText: jqXHR.statusText,
+                    responseText: jqXHR.responseText,
+                    textStatus: textStatus,
+                    errorThrown: errorThrown
+                });
 
-                  }
-
+                if (jqXHR.status === 0) {
+                    Manteliviano.notificaciones('Sin conexión. Verifica tu red.', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (jqXHR.status == 404) {
+                    Manteliviano.notificaciones('Ruta no encontrada [404]', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (jqXHR.status == 500) {
+                    Manteliviano.notificaciones('Error del servidor [500]. Revisa los logs.', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (jqXHR.status == 503) {
+                    Manteliviano.notificaciones('Servicio no disponible [503]. El archivo puede ser muy grande o el servidor está ocupado.', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (jqXHR.status == 422) {
+                    Manteliviano.notificaciones('El archivo no cumple con los requisitos de validación', 'Sistema AcuasurRural', 'warning');
+                    
+                } else if (textStatus === 'parsererror') {
+                    Manteliviano.notificaciones('Error al procesar la respuesta del servidor', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (textStatus === 'timeout') {
+                    Manteliviano.notificaciones('Tiempo de espera agotado. El archivo es muy grande.', 'Sistema AcuasurRural', 'error');
+                    
+                } else if (textStatus === 'abort') {
+                    Manteliviano.notificaciones('Solicitud cancelada', 'Sistema AcuasurRural', 'warning');
+                    
+                } else {
+                    Manteliviano.notificaciones('Error: ' + (errorThrown || 'Desconocido'), 'Sistema AcuasurRural', 'error');
+                }
+                
+                $('#tarchivos').DataTable().ajax.reload();
+            },
+            complete: function(){ 
+                $('.loader').css("visibility", "hidden");
+            }
+        });
+    }); 
 });
 
-
-          
-}); 
-
-
-      });
-       
-
-   var idioma_espanol =
-                 {
-                "sProcessing":     "Procesando...",
-                "sLengthMenu":     "Mostrar _MENU_ registros",
-                "sZeroRecords":    "No se encontraron resultados",
-                "sEmptyTable":     "Ningún dato disponible en esta tabla =(",
-                "sInfo":           "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
-                "sInfoEmpty":      "Mostrando registros del 0 al 0 de un total de 0 registros",
-                "sInfoFiltered":   "(filtrado de un total de _MAX_ registros)",
-                "sInfoPostFix":    "",
-                "sSearch":         "Buscar:",
-                "sUrl":            "",
-                "sInfoThousands":  ",",
-                "sLoadingRecords": "Cargando...",
-                "oPaginate": {
-                    "sFirst":    "Primero",
-                    "sLast":     "Último",
-                    "sNext":     "Siguiente",
-                    "sPrevious": "Anterior"
-                },
-                "oAria": {
-                    "sSortAscending":  ": Activar para ordenar la columna de manera ascendente",
-                    "sSortDescending": ": Activar para ordenar la columna de manera descendente"
-                },
-                "buttons": {
-                    "copy": "Copiar",
-                    "colvis": "Visibilidad"
-                }
-                }   
+var idioma_espanol = {
+    "sProcessing":     "Procesando...",
+    "sLengthMenu":     "Mostrar _MENU_ registros",
+    "sZeroRecords":    "No se encontraron resultados",
+    "sEmptyTable":     "Ningún dato disponible en esta tabla =(",
+    "sInfo":           "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+    "sInfoEmpty":      "Mostrando registros del 0 al 0 de un total de 0 registros",
+    "sInfoFiltered":   "(filtrado de un total de _MAX_ registros)",
+    "sInfoPostFix":    "",
+    "sSearch":         "Buscar:",
+    "sUrl":            "",
+    "sInfoThousands":  ",",
+    "sLoadingRecords": "Cargando...",
+    "oPaginate": {
+        "sFirst":    "Primero",
+        "sLast":     "Último",
+        "sNext":     "Siguiente",
+        "sPrevious": "Anterior"
+    },
+    "oAria": {
+        "sSortAscending":  ": Activar para ordenar la columna de manera ascendente",
+        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+    },
+    "buttons": {
+        "copy": "Copiar",
+        "colvis": "Visibilidad"
+    }
+} 
 </script>
 @endsection
 
